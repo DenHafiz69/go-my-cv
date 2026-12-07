@@ -92,14 +92,9 @@ func resolveFontsDir() string {
 	if flagFontsDir != "" {
 		return flagFontsDir
 	}
-	candidates := []string{
-		filepath.Join("site", "src", "assets", "fonts"),
-		filepath.Join(store.DefaultDataDir(), "fonts"),
-	}
-	for _, c := range candidates {
-		if info, err := os.Stat(c); err == nil && info.IsDir() {
-			return c
-		}
+	defaultFonts := filepath.Join(store.DefaultDataDir(), "fonts")
+	if info, err := os.Stat(defaultFonts); err == nil && info.IsDir() {
+		return defaultFonts
 	}
 	return ""
 }

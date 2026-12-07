@@ -1,39 +1,31 @@
-# Go My CV! (Oh My CV! Go API & CLI)
+# Go My CV!
 
-Microsoft Word and LaTeX are too overkill for a resume. Write it in Markdown — from the **Oh My CV! web app**, from your **terminal CLI**, or via the **Go REST API**.
-
-Built on top of [Renovamen/oh-my-cv](https://github.com/Renovamen/oh-my-cv).
+A pure Go CLI tool and REST API for writing, managing, and exporting Markdown resumes — inspired by [Renovamen/oh-my-cv](https://github.com/Renovamen/oh-my-cv).
 
 ---
 
 ## Quick Install (Linux)
 
-Install the `go-my-cv` CLI anywhere on Linux with a single command:
+Install `go-my-cv` anywhere on Linux with a single command (requires Go 1.22+):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/DenHafiz69/go-my-cv/main/install.sh | bash
 ```
 
-Optional environment variables:
+Custom install directory:
 
 ```bash
-# Install to a custom directory (defaults to ~/.local/bin, or /usr/local/bin when root)
 INSTALL_DIR=/usr/local/bin curl -fsSL https://raw.githubusercontent.com/DenHafiz69/go-my-cv/main/install.sh | sudo -E bash
-
-# Install a specific release tag
-VERSION=v0.1.0 curl -fsSL https://raw.githubusercontent.com/DenHafiz69/go-my-cv/main/install.sh | bash
 ```
 
-`install.sh` automatically downloads the prebuilt release binary for your architecture (`amd64` / `arm64`), or falls back to building from source if Go is installed.
-
-> **Note for PDF export:** `go-my-cv build` uses headless Chromium / Google Chrome (`chromium`, `google-chrome`, `brave-browser`, or `GOMYCV_CHROME_BIN`) to render pixel-accurate A4 / US Letter PDFs. HTML export has zero external dependencies.
+> **Note for PDF export:** `go-my-cv build` uses headless Chromium / Google Chrome (`chromium`, `google-chrome`, `brave-browser`, or `GOMYCV_CHROME_BIN`) to render A4 / US Letter PDFs. HTML export has zero external dependencies.
 
 ---
 
 ## CLI Usage
 
 ```bash
-# 1. Create a starter Oh My CV Markdown resume in the current directory
+# 1. Create a starter Markdown resume in the current directory
 go-my-cv init resume.md
 
 # 2. Export to PDF or standalone HTML
@@ -43,7 +35,7 @@ go-my-cv build resume.md -o resume.html --paper letter --theme "#2563eb"
 # 3. Auto-fix tech/brand casing (e.g. Github -> GitHub, Typescript -> TypeScript)
 go-my-cv fix-case resume.md -w
 
-# 4. Manage multiple resumes in your local store (~/.local/share/go-my-cv)
+# 4. Manage multiple resumes in ~/.local/share/go-my-cv
 go-my-cv new "Software Engineer" -f resume.md
 go-my-cv list
 go-my-cv edit 1
@@ -51,20 +43,20 @@ go-my-cv build 1 -o swe_resume.pdf
 go-my-cv duplicate 1
 go-my-cv delete 2
 
-# 5. Import / export Oh My CV web app JSON backups (v1 format)
+# 5. Import / export Oh My CV compatible JSON backups (v1 format)
 go-my-cv export-json -o backup.json
 go-my-cv import backup.json
 ```
 
-### Talk to a Remote or Local Go API Server
+### Go REST API Mode
 
 ```bash
-# Start the Go REST API server (also serves site/.output/public if built)
+# Start the Go REST API server
 go-my-cv serve --host 127.0.0.1 --port 8080
 
 # Point the CLI at any running go-my-cv API server
 go-my-cv --api http://127.0.0.1:8080 list
-# or set it once in your shell:
+# or set it in your shell:
 export GOMYCV_API_URL=http://127.0.0.1:8080
 go-my-cv list
 ```
@@ -72,8 +64,6 @@ go-my-cv list
 ---
 
 ## Go REST API Endpoints
-
-When running `go-my-cv serve`, the following Go HTTP API endpoints are available:
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
@@ -92,21 +82,6 @@ When running `go-my-cv serve`, the following Go HTTP API endpoints are available
 | `POST` | `/api/case-police` | Run case-police `{code, ignore, dict}` |
 | `GET` | `/api/backup` | Export Oh My CV compatible JSON backup |
 | `POST` | `/api/backup` | Import Oh My CV compatible JSON backup (`?replace=true` optional) |
-
----
-
-## Features
-
-- Full Oh My CV Markdown compatibility:
-  - YAML frontmatter header (`name`, `header` items with `link` & `newLine`)
-  - Definition lists (`~` and `:` syntax) with automatic flexbox alignment
-  - Cross-references (`[~P1]: ...` and `[~P1]`)
-  - LaTeX commands (`\newpage`, `\\[10px]`) and KaTeX math (`$...$`, `$$...$$`)
-  - Iconify icons (`<span class="iconify" data-icon="..."></span>`)
-  - Automatic smart-pages pagination for A4 and US Letter
-  - Case-police automatic casing correction
-- Local-first storage compatible with Oh My CV's JSON backup format
-- Existing Oh My CV Nuxt/Vue web app preserved in `site/` and `packages/` (`pnpm dev` / `pnpm build`)
 
 ---
 

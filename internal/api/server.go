@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"net/http"
 	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 
@@ -19,8 +18,7 @@ import (
 // ServerConfig configures the Go REST API server.
 type ServerConfig struct {
 	Store    *store.Store
-	WebDir   string // Optional built Nuxt static directory (e.g. site/.output/public)
-	FontsDir string // Optional local fonts directory (e.g. site/src/assets/fonts)
+	FontsDir string // Optional local fonts directory
 	Version  string
 }
 
@@ -77,13 +75,6 @@ func (s *Server) routes() {
 		}
 	}
 
-	// Optional static web UI (Oh My CV Nuxt build) or helpful API index
-	if s.cfg.WebDir != "" {
-		if info, err := os.Stat(s.cfg.WebDir); err == nil && info.IsDir() {
-			s.mux.Handle("/", spaHandler(s.cfg.WebDir))
-			return
-		}
-	}
 	s.mux.HandleFunc("GET /", s.handleIndex)
 }
 
@@ -97,24 +88,6 @@ func corsMiddleware(next http.Handler) http.Handler {
 			return
 		}
 		next.ServeHTTP(w, r)
-	})
-}
-
-func spaHandler(dir string) http.Handler {
-	fs := http.FileServer(http.Dir(dir))
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		clean := filepath.Clean(strings.TrimPrefix(r.URL.Path, "/"))
-		target := filepath.Join(dir, clean)
-		if info, err := os.Stat(target); err == nil && !info.IsDir() {
-			fs.ServeHTTP(w, r)
-			return
-		}
-		indexPath := filepath.Join(dir, "index.html")
-		if _, err := os.Stat(indexPath); err == nil {
-			http.ServeFile(w, r, indexPath)
-			return
-		}
-		fs.ServeHTTP(w, r)
 	})
 }
 
