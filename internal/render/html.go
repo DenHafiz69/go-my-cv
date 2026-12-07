@@ -110,7 +110,14 @@ func RenderHTML(opts HTMLOptions) (string, error) {
 	if !ok {
 		paper = model.PaperSizes["A4"]
 	}
-	pageHeightPx := int(math.Floor(paper.HeightMM * model.MMToPx))
+	// Match Chromium's 96 DPI CSS pixel height for @page (100vh in print).
+	physicalHeightMM := paper.HeightMM
+	if styles.Paper == "A4" {
+		physicalHeightMM = 297.0
+	} else if styles.Paper == "letter" {
+		physicalHeightMM = 279.4
+	}
+	pageHeightPx := int(math.Floor(physicalHeightMM * 96.0 / 25.4))
 	marginBottom := styles.MarginV - 10
 	if marginBottom < model.PrintBottomPx {
 		marginBottom = model.PrintBottomPx
@@ -203,6 +210,11 @@ svg.iconify { display: inline-block; }
     if (!target || target.dataset.paginated === "true") return;
 
     var copy = target.cloneNode(true);
+    copy.style.position = "absolute";
+    copy.style.left = "-99999px";
+    copy.style.top = "0";
+    copy.style.visibility = "hidden";
+    copy.style.flexShrink = "0";
     setWidthAndMargins(copy);
     document.body.appendChild(copy);
 
@@ -211,17 +223,29 @@ svg.iconify { display: inline-block; }
     var accHeight = 0;
     var page = createPage();
 
-    Array.from(copy.children).forEach(function(child) {
+    var children = Array.from(copy.children);
+    children.forEach(function(child, idx) {
+      if (child.className === "md-it-newpage") {
+        if (accHeight > 0) {
+          pages.appendChild(page);
+          accHeight = 0;
+          page = createPage();
+        }
+        return;
+      }
+
       var childHeight = elementHeight(child);
-      if ((accHeight > 0 && accHeight + childHeight > maxHeight) || child.className === "md-it-newpage") {
+      var isHeading = /^H[1-3]$/.test(child.tagName);
+      var nextHeight = (isHeading && idx + 1 < children.length) ? elementHeight(children[idx + 1]) : 0;
+
+      if (accHeight > 0 && (accHeight + childHeight + nextHeight > maxHeight)) {
         pages.appendChild(page);
         accHeight = 0;
         page = createPage();
       }
-      if (child.className !== "md-it-newpage") {
-        page.appendChild(child);
-        accHeight += childHeight;
-      }
+
+      page.appendChild(child);
+      accHeight += childHeight;
     });
 
     pages.appendChild(page);

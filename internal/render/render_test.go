@@ -66,4 +66,7 @@ func TestRenderHTMLStandalone(t *testing.T) {
 	if !strings.Contains(doc, "katex.min.js") {
 		t.Errorf("expected katex script when math is used")
 	}
+	if !strings.Contains(doc, `copy.style.position = "absolute"`) {
+		t.Errorf("expected off-flow absolute positioning for pagination measurement")
+	}
 }
